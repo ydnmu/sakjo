@@ -1156,14 +1156,14 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: usize, l: isize) -> isize {
             WM_SIZE => {
                 s.dpi = GetDpiForWindow(h) as i32;
                 s.motion.stop();
-                let k = |v: i32| v * s.dpi / 96;
+                let k = |v: i32| (v * s.dpi + 48) / 96;
                 let mut r = RECT::default();
                 GetClientRect(h, &mut r);
                 MoveWindow(
                     s.edit,
-                    k(64),
-                    k(22),
-                    (r.right - k(324)).max(k(70)),
+                    k(paint::SEARCH_LEFT),
+                    k(21),
+                    (r.right - k(paint::SEARCH_LEFT) - k(paint::SEARCH_RIGHT)).max(k(70)),
                     k(22),
                     1,
                 );
@@ -1565,7 +1565,8 @@ fn main() {
             }
         }
         let layered = GetWindowLongW(edit, GWL_EXSTYLE) as u32 & WS_EX_LAYERED != 0;
-        SendMessageW(edit, 0x1501, 1, wide("Search").as_ptr() as isize);
+        SendMessageW(edit, 0x00d3, 3, 0); // EM_SETMARGINS, both sides
+        SendMessageW(edit, 0x1501, 1, wide(paint::SEARCH_HINT).as_ptr() as isize);
         let (tx, rx) = channel();
         let pipe = Pipe(h as usize, tx);
         let (auto, requests) = channel::<(u64, App)>();
@@ -1750,6 +1751,7 @@ fn main() {
                 && matches!(msg.wParam as u16, VK_ESCAPE | VK_RETURN | VK_DOWN | VK_UP)
             {
                 SetFocus(h);
+                InvalidateRect(h, null_mut(), 0);
                 if msg.wParam != VK_RETURN as usize {
                     SendMessageW(h, WM_KEYDOWN, msg.wParam, 0);
                 }

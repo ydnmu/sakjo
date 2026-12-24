@@ -413,6 +413,11 @@ const PAGES: [&str; 6] = [
 pub type Entry = (std::borrow::Cow<'static, str>, Action, bool);
 /// Distance of every edge, and where the first row starts.
 const EDGE: i32 = 24;
+pub const SEARCH_LEFT: i32 = EDGE + 38;
+pub const SEARCH_RIGHT: i32 = EDGE + 202 + 34;
+pub const SEARCH_HINT: &str = "Search applications";
+const FIELD_EDGE: u32 = rgb(0x38383b);
+const FIELD_HOVER: u32 = rgb(0x555559);
 pub const ROWS: i32 = 92;
 pub const PITCH: i32 = 42;
 /// Highest transparency that keeps text readable, and one step of the slider.
@@ -516,19 +521,21 @@ impl Ui {
         }
     }
     fn icon_button(&self, c: &mut Canvas, x: i32, symbol: &str, a: Action, color: u32) {
-        let over = self.hover == Some(a);
+        let over =
+            self.hover == Some(a) || (a == Action::Menu && matches!(self.popup, Some((_, _, 0))));
         if over {
-            c.round(x, 14, 34, 36, 9, PILL, LINE, 1)
+            c.round(x, 15, 34, 34, 8, PILL, FIELD_EDGE, 0)
         }
-        c.text(
-            x + 9,
+        c.label(
+            x,
             14,
-            22,
+            34,
             36,
             symbol,
-            16,
+            15,
             0,
             if over { WHITE } else { color },
+            DT_CENTER,
         );
         c.hit(x, 14, 34, 36, a);
     }
@@ -543,19 +550,55 @@ impl Ui {
         }
         if self.page == 0 {
             let width = w - 2 * EDGE - 202;
-            let focus = self.hover == Some(Action::Search) || GetFocus() == self.edit;
-            let edge = if focus { rgb(0x77777e) } else { rgb(0x363638) };
-            c.round(EDGE, 14, width, 36, 10, PILL, edge, 1);
-            c.text(EDGE + 13, 14, 22, 36, "\u{e721}", 14, 0, DIM);
-            if self.query.is_empty() && IsWindowVisible(self.edit) == 0 {
-                let t = if working { &self.status } else { "Search" };
-                c.text(EDGE + 40, 14, width - 50, 36, t, 14, 400, MUTED)
-            }
+            let focus = GetFocus() == self.edit;
+            let edge = if focus {
+                rgb(0xa3a3a8)
+            } else if matches!(self.hover, Some(Action::Search | Action::Clear)) {
+                FIELD_HOVER
+            } else {
+                FIELD_EDGE
+            };
+            // A zero logical stroke maps to one physical pixel at every DPI.
+            c.round(EDGE, 14, width, 36, 8, PILL, edge, 0);
+            c.label(
+                EDGE + 4,
+                14,
+                32,
+                36,
+                "\u{e721}",
+                14,
+                0,
+                if focus { WHITE } else { DIM },
+                DT_CENTER,
+            );
             c.hit(EDGE, 14, width, 36, Action::Search);
+            if self.query.is_empty() && IsWindowVisible(self.edit) == 0 {
+                let t = if working { &self.status } else { SEARCH_HINT };
+                c.text(SEARCH_LEFT, 14, width - 104, 36, t, 14, 400, MUTED);
+                if !working {
+                    let x = EDGE + width - 58;
+                    c.round(x, 22, 48, 20, 5, PILL, FIELD_EDGE, 0);
+                    c.label(x, 22, 48, 20, "Ctrl F", 11, 500, MUTED, DT_CENTER);
+                }
+            }
             if !self.query.is_empty() {
-                let x = EDGE + width - 32;
-                c.text(x + 9, 14, 20, 36, "\u{e711}", 11, 0, DIM);
-                c.hit(x, 14, 32, 36, Action::Clear)
+                let x = EDGE + width - 34;
+                let over = self.hover == Some(Action::Clear);
+                if over {
+                    c.round(x + 4, 20, 24, 24, 6, FIELD_EDGE, FIELD_EDGE, 0);
+                }
+                c.label(
+                    x,
+                    14,
+                    32,
+                    36,
+                    "\u{e711}",
+                    10,
+                    0,
+                    if over { WHITE } else { DIM },
+                    DT_CENTER,
+                );
+                c.hit(x, 14, 34, 36, Action::Clear)
             }
             return;
         }
@@ -579,19 +622,34 @@ impl Ui {
         }
     }
     fn filter_button(&self, c: &mut Canvas, x: i32) {
-        let over = self.hover == Some(Action::Filter);
+        let open = matches!(self.popup, Some((_, _, 1)));
+        let over = self.hover == Some(Action::Filter) || open;
         c.round(
             x,
             14,
             114,
             36,
-            10,
+            8,
             if over { SEL } else { PILL },
-            rgb(0x363638),
-            1,
+            if over || self.filter != 0 {
+                FIELD_HOVER
+            } else {
+                FIELD_EDGE
+            },
+            0,
         );
         c.text(x + 13, 14, 72, 36, FILTERS[self.filter], 14, 400, WHITE);
-        c.text(x + 89, 14, 18, 36, "\u{e70d}", 10, 0, DIM);
+        c.label(
+            x + 82,
+            14,
+            24,
+            36,
+            if open { "\u{e70e}" } else { "\u{e70d}" },
+            10,
+            0,
+            DIM,
+            DT_CENTER,
+        );
         c.hit(x, 14, 114, 36, Action::Filter);
     }
     unsafe fn list(&mut self, c: &mut Canvas, w: i32, h: i32) {
