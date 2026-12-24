@@ -1,0 +1,10 @@
+/target/
+/dist/
+*.pdb
+*.exe
+*.zip
+*.log
+/first-paint.txt
+/verified.txt
+/roots.txt
+/.vs/

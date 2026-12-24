@@ -1,0 +1,24 @@
+[workspace]
+members=["."]
+[package]
+name="sakjo"
+version="0.7.0-beta.1"
+license="MIT"
+repository="https://github.com/ydnmu/sakjo"
+description="A lightweight, open-source Windows uninstaller built in Rust."
+publish=false
+edition="2024"
+[dependencies]
+winreg={version="0.56",features=["transactions"]}
+serde={version="1",features=["derive"]}
+serde_json="1"
+windows={version="0.62",features=["Win32_System_WinRT","Win32_UI_Shell","Win32_UI_WindowsAndMessaging","Win32_Storage_FileSystem","Win32_System_TaskScheduler","Win32_System_Ole","Win32_System_Com","Win32_System_Variant","Management_Deployment","ApplicationModel","ApplicationModel_Core","Win32_System_Time","Storage","Foundation_Collections"]}
+windows-sys={version="0.61",features=["Win32_Foundation","Win32_System_Services","Win32_System_Diagnostics_ToolHelp","Win32_Security_Authorization","Win32_Graphics_Gdi","Win32_Graphics_GdiPlus","Win32_UI_WindowsAndMessaging","Win32_UI_Controls","Win32_UI_Accessibility","Win32_System_RestartManager","Win32_System_Registry","Win32_System_IO","Win32_System_Ioctl","Win32_UI_HiDpi","Win32_UI_Input_KeyboardAndMouse","Win32_UI_Shell","Win32_UI_Shell_Common","Win32_System_Com","Win32_System_Time","Win32_System_LibraryLoader","Win32_System_Threading","Win32_System_JobObjects","Win32_Security","Win32_Security_WinTrust","Win32_Security_Cryptography","Win32_Storage_FileSystem","Win32_System_Console","Win32_System_Environment","Win32_Graphics_Dwm"]}
+[dev-dependencies]
+tempfile="3"
+[profile.release]
+opt-level="z"
+strip=true
+lto=true
+codegen-units=1
+panic="abort"

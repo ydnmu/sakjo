@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- Test product as a Windows Installer package. Per user, or per machine with -dMachine=1. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+<?ifdef Machine?>
+  <?define Scope = "perMachine"?><?define Hive = "HKLM"?><?define Code = "{5A1EF1C5-0001-4C1E-8B7D-51A7E0F1C502}"?><?define Base = "ProgramFiles64Folder"?>
+<?else?>
+  <?define Scope = "perUser"?><?define Hive = "HKCU"?><?define Code = "{5A1EF1C5-0001-4C1E-8B7D-51A7E0F1C501}"?><?define Base = "LocalAppDataFolder"?>
+<?endif?>
+  <Product Id="$(var.Code)" Name="Sakjofix MSI" Language="1033" Version="1.0.0" Manufacturer="Sakjo Fixtures" UpgradeCode="{5A1EF1C5-0001-4C1E-8B7D-51A7E0F1C5FF}">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="$(var.Scope)" Platform="x64"/>
+    <Media Id="1" Cabinet="a.cab" EmbedCab="yes"/>
+    <!-- A value in the registry makes the removal fail, as a broken vendor action would. -->
+    <Property Id="BLOCKED" Secure="yes"><RegistrySearch Id="Block" Root="$(var.Hive)" Key="Software\SakjoFixture-msi" Name="Block" Type="raw" Win64="yes"/></Property>
+    <!-- A custom folder is only known to later runs if the package looks it up. -->
+    <Property Id="INSTALLDIR" Secure="yes"><RegistrySearch Id="Home" Root="$(var.Hive)" Key="Software\Sakjo Fixtures\Sakjofix MSI" Name="Home" Type="raw" Win64="yes"/></Property>
+    <CustomAction Id="Fail" Error="Blocked by the test"/>
+    <CustomAction Id="Where" Property="ARPINSTALLLOCATION" Value="[INSTALLDIR]"/>
+    <InstallExecuteSequence>
+      <Custom Action="Where" After="CostFinalize">NOT Installed</Custom>
+      <Custom Action="Fail" Before="InstallInitialize">REMOVE="ALL" AND BLOCKED</Custom>
+    </InstallExecuteSequence>
+    <Directory Id="TARGETDIR" Name="SourceDir"><Directory Id="$(var.Base)"><Directory Id="INSTALLDIR" Name="Sakjofix MSI">
+      <Component Id="Main" Guid="{5A1EF1C5-0002-4C1E-8B7D-51A7E0F1C501}" Win64="yes">
+        <File Id="Exe" Source="$(var.Out)\msi\sample.exe"/>
+        <File Id="Engine" Source="$(var.Out)\payload\engine.dll"/>
+        <RegistryValue Root="$(var.Hive)" Key="Software\Sakjo Fixtures\Sakjofix MSI" Name="Home" Type="string" Value="[INSTALLDIR]" KeyPath="yes"/>
+        <RemoveFolder Id="Gone" Directory="INSTALLDIR" On="uninstall"/>
+      </Component>
+    </Directory></Directory></Directory>
+    <Feature Id="All" Level="1"><ComponentRef Id="Main"/></Feature>
+  </Product>
+</Wix>
