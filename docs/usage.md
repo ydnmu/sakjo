@@ -16,7 +16,7 @@ The ⋯ menu holds Leftovers, Storage, Installation tracker, History, Settings a
 | F5 | Refresh |
 | Esc | Close, cancel a measurement or go back |
 
-Settings contains the backdrop transparency from 0 to 80 percent, system components and Quiet uninstall. Transparency is remembered. The others apply until Sakjo is closed. Windows shows a solid background when its own transparency effects are off, in high contrast, and usually while the window is inactive. --opaque and --glass override the setting for one start.
+Dark is the default theme. Choose Settings → Theme → Liquid Glass to adjust transparency up to 80%. Zero switches back to Dark. Sakjo remembers the theme and last nonzero level, including explicit choices from beta 1. Show system components and Quiet uninstall apply until Sakjo is closed. Windows shows a solid background when its own transparency effects are off, in high contrast, and usually while the window is inactive. --opaque and --glass override the setting for one start.
 
 The data folder contains the cached inventory, export files, installation baseline, receipts and operation records. Set optional portable parent directories in roots.txt there, one absolute path per line. Records and screenshots contain local paths and software names. Review before sharing.
 

@@ -777,24 +777,40 @@ impl Ui {
                 70 + i * PITCH
             };
             let x = 300;
-            let y = row(c, 0, "Backdrop transparency");
-            let cells = i32::from(CLEAR / STEP);
-            let at = i32::from(self.clear / STEP) * 10;
-            c.fill(x + 5, y + 19, cells * 10, 2, rgb(0x454545));
-            c.fill(x + 5, y + 19, at, 2, DIM);
-            c.round(x - 2 + at, y + 13, 14, 14, 7, WHITE, WHITE, 1);
-            for i in 0..=cells {
-                c.hit(x + i * 10, y, 10, 40, Action::Level(i as u8 * STEP))
+            let top = row(c, 0, "Theme");
+            for (on, left, width, label) in
+                [(false, x, 76, "Dark"), (true, x + 82, 116, "Liquid Glass")]
+            {
+                let action = Action::Theme(on);
+                if on == (self.clear > 0) {
+                    c.round(left, top + 5, width, 30, 8, WHITE, WHITE, 1);
+                    c.label(left, top + 5, width, 30, label, 13, 500, BG, DT_CENTER);
+                } else {
+                    c.button(left, top + 5, width, label, action);
+                }
             }
-            let note = if self.clear > 0 && !self.glass {
-                "Transparency effects are off in Windows".into()
+            let y = row(c, 1, "Backdrop transparency");
+            if self.clear == 0 {
+                c.text(x, y, w - x - EDGE, 40, "Off", 13, 400, MUTED);
             } else {
-                format!("{}%", self.clear)
-            };
-            c.text(x + 192, y, w - x - 192 - EDGE, 40, &note, 13, 400, DIM);
+                let cells = i32::from(CLEAR / STEP);
+                let at = i32::from(self.clear / STEP) * 10;
+                c.fill(x + 5, y + 19, cells * 10, 2, rgb(0x454545));
+                c.fill(x + 5, y + 19, at, 2, DIM);
+                c.round(x - 2 + at, y + 13, 14, 14, 7, WHITE, WHITE, 1);
+                for i in 0..=cells {
+                    c.hit(x + i * 10, y, 10, 40, Action::Level(i as u8 * STEP))
+                }
+                let note = if !self.glass {
+                    "Unavailable in Windows".into()
+                } else {
+                    format!("{}%", self.clear)
+                };
+                c.text(x + 192, y, w - x - 192 - EDGE, 40, &note, 13, 400, DIM);
+            }
             for (i, title, on, a) in [
-                (1, "Show system components", self.protected, Action::Toggle),
-                (2, "Quiet uninstall", self.quiet, Action::Quiet),
+                (2, "Show system components", self.protected, Action::Toggle),
+                (3, "Quiet uninstall", self.quiet, Action::Quiet),
             ] {
                 let y = row(c, i, title);
                 let edge = if self.hover == Some(a) { WHITE } else { MUTED };
@@ -803,7 +819,7 @@ impl Ui {
                 c.round(x + if on { 19 } else { 4 }, y + 15, 10, 10, 5, dot, dot, 1);
                 c.hit(EDGE, y, x + 40 - EDGE, 40, a);
             }
-            let y = row(c, 3, "Data folder");
+            let y = row(c, 4, "Data folder");
             c.button(x, y + 5, 60, "Open", Action::Open);
             return;
         }

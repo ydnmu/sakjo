@@ -1,6 +1,6 @@
 # Window rendering
 
-The Win32 window requests [Desktop Acrylic](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ne-dwmapi-dwm_systembackdrop_type) on supported Windows 11 builds. DWM owns the backdrop. A dark, premultiplied surface over it keeps brighter foreground pixels solid. The top-level window has no opacity animation. A native text field has its own opaque drawing surface. The fallback is solid charcoal when composition or transparency is unavailable, high contrast is active, or the slider is zero.
+Dark uses a solid #121212 surface by default. In Liquid Glass mode the Win32 window requests [Desktop Acrylic](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ne-dwmapi-dwm_systembackdrop_type) on supported Windows 11 builds. DWM owns the backdrop. A dark, premultiplied surface over it keeps brighter foreground pixels solid. The top-level window has no opacity animation. A native text field has its own opaque drawing surface. The fallback is solid charcoal when composition or transparency is unavailable, high contrast is active, or the slider is zero.
 
 The renderer reuses its DIB and fonts. List clipping includes partial rows. Wheel easing uses elapsed time and the [Windows wheel setting](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-mousewheel). Fractional movement is retained between precision events. Only the menu rectangle is saved for blending while opening and closing. The UI thread waits for messages after motion finishes.
 

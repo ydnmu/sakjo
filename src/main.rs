@@ -239,6 +239,7 @@ enum Action {
     Toggle,
     /// Backdrop transparency in percent.
     Level(u8),
+    Theme(bool),
     /// Part of an open menu that does nothing.
     Inert,
     Quiet,
@@ -311,6 +312,7 @@ struct Ui {
     glass: bool,
     layered: bool,
     clear: u8,
+    glass_level: u8,
     fade: u8,
     hover_step: u8,
 }
@@ -774,6 +776,7 @@ impl Ui {
                 self.reset_scroll();
                 self.rebuild()
             }
+            Action::Theme(on) => self.action(Action::Level(if on { self.glass_level } else { 0 })),
             Action::Level(n) => {
                 if self.clear != n {
                     let was = self.clear > 0;
@@ -781,7 +784,8 @@ impl Ui {
                     if was != (n > 0) {
                         self.glass = unsafe { material(self.h, self.layered && n > 0) }
                     }
-                    keep_level(n)
+                    if n > 0 { self.glass_level = n; }
+                    keep_level(n, self.glass_level)
                 }
             }
             Action::Quiet => self.quiet = !self.quiet,
@@ -1439,19 +1443,39 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: usize, l: isize) -> isize {
     });
     result.unwrap_or_else(|| DefWindowProcW(h, m, w, l))
 }
-/// Honor an explicit zero. New profiles get a restrained acrylic tint.
-fn level() -> u8 {
-    fs::read(data().join("settings.json"))
-        .ok()
-        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
-        .and_then(|v| v["transparency"].as_u64())
-        .map_or(35, |n| (n.min(paint::CLEAR.into()) / 5 * 5) as u8)
+// Beta 1 wrote transparency only when the user moved the slider.
+fn levels(bytes: &[u8]) -> (u8, u8) {
+    let settings = serde_json::from_slice::<serde_json::Value>(bytes).unwrap_or_default();
+    let read = |key: &str| {
+        settings[key]
+            .as_u64()
+            .map_or(0, |n| (n.min(paint::CLEAR.into()) / 5 * 5) as u8)
+    };
+    let current = read("transparency");
+    let saved = read("glassLevel");
+    (
+        current,
+        if current > 0 {
+            current
+        } else if saved > 0 {
+            saved
+        } else {
+            35
+        },
+    )
 }
-fn keep_level(n: u8) {
+#[test]
+fn dark_default_and_saved_glass() {
+    assert_eq!(levels(b""), (0, 35));
+    assert_eq!(levels(br#"{"transparency":45}"#), (45, 45));
+    assert_eq!(levels(br#"{"transparency":0,"glassLevel":55}"#), (0, 55));
+    assert_eq!(levels(br#"{"transparency":100}"#), (80, 80));
+}
+fn keep_level(n: u8, glass_level: u8) {
     let _ = fs::create_dir_all(data());
     let _ = fs::write(
         data().join("settings.json"),
-        serde_json::json!({ "transparency": n }).to_string(),
+        serde_json::json!({ "transparency": n, "glassLevel": glass_level }).to_string(),
     );
 }
 fn main() {
@@ -1635,12 +1659,14 @@ fn main() {
                 ic.send(Event::Icon(a.id, icon as usize))
             }
         });
+        let (saved, glass_level) =
+            levels(&fs::read(data().join("settings.json")).unwrap_or_default());
         let clear = if args.iter().any(|x| x == "--opaque") {
             0
         } else if args.iter().any(|x| x == "--glass") {
-            40
+            glass_level
         } else {
-            level()
+            saved
         };
         UI.with(|cell| {
             *cell.borrow_mut() = Some(Ui {
@@ -1695,6 +1721,7 @@ fn main() {
                 layered,
                 glass: material(h, layered && clear > 0),
                 clear,
+                glass_level,
                 fade: 5,
                 hover_step: 4,
             })
