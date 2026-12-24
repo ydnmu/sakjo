@@ -1162,7 +1162,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: usize, l: isize) -> isize {
                 MoveWindow(
                     s.edit,
                     k(paint::SEARCH_LEFT),
-                    k(21),
+                    k(22),
                     (r.right - k(paint::SEARCH_LEFT) - k(paint::SEARCH_RIGHT)).max(k(70)),
                     k(22),
                     1,
@@ -1171,6 +1171,8 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: usize, l: isize) -> isize {
                 let old = s.font;
                 s.font = font(k(14), 400, false);
                 SendMessageW(s.edit, WM_SETFONT, s.font as usize, 1);
+                // WM_SETFONT resets the native margins. Match the painted placeholder.
+                SendMessageW(s.edit, 0x00d3, 3, 0); // EM_SETMARGINS, both sides
                 if !old.is_null() {
                     DeleteObject(old);
                 }
@@ -1565,7 +1567,6 @@ fn main() {
             }
         }
         let layered = GetWindowLongW(edit, GWL_EXSTYLE) as u32 & WS_EX_LAYERED != 0;
-        SendMessageW(edit, 0x00d3, 3, 0); // EM_SETMARGINS, both sides
         SendMessageW(edit, 0x1501, 1, wide(paint::SEARCH_HINT).as_ptr() as isize);
         let (tx, rx) = channel();
         let pipe = Pipe(h as usize, tx);
