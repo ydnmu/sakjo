@@ -2,7 +2,7 @@
 members=["."]
 [package]
 name="sakjo"
-version="0.7.0-beta.1"
+version="0.7.0-beta.2"
 license="MIT"
 repository="https://github.com/ydnmu/sakjo"
 description="A lightweight, open-source Windows uninstaller built in Rust."
