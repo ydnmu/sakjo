@@ -1,0 +1,4 @@
+# Sakjo is written in Rust. Build and test helpers stay out of the language bar on GitHub.
+*.ps1 linguist-detectable=false
+*.py linguist-detectable=false
+packages/** linguist-detectable=false
