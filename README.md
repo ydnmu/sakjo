@@ -12,8 +12,6 @@ A small, open-source uninstaller for Windows, written in Rust.<br>One portable f
 
 [**Download the beta**](https://github.com/ydnmu/sakjo/releases/download/v0.7.0-beta.1/Sakjo-0.7.0-beta.1-windows-x64.zip) · [Release notes](https://github.com/ydnmu/sakjo/releases) · [Usage guide](docs/usage.md)
 
-<img src="docs/sakjo.png" width="820" alt="Sakjo listing installed applications, with the actions menu open on one of them">
-
 </div>
 
 ## What it does
@@ -26,10 +24,6 @@ A small, open-source uninstaller for Windows, written in Rust.<br>One portable f
 - **Measures disk space.** See which applications take the most room.
 
 ## You review before anything is removed
-
-<div align="center">
-<img src="docs/review.png" width="820" alt="Force uninstall review with confirmed items, their registry paths and the reason for each match">
-</div>
 
 Nothing is ticked in advance.
 
